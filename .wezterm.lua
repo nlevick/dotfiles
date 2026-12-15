@@ -13,12 +13,33 @@ local config = wezterm.config_builder()
 local tabline = wezterm.plugin.require("https://github.com/michaelbrusegard/tabline.wez")
 
 -- settings
--- config.default_prog = { "../../Program Files/Git/bin/bash.exe", "--login" }
+local is_windows = wezterm.target_triple:find("windows") ~= nil
 
-config.font_size = 12
+if is_windows then
+	-- Launch the real bash (usr/bin) rather than Git's bin/bash.exe launcher shim.
+	-- The shim spawns real bash as a *child* and then just waits, so every tab held
+	-- two bash processes. The shim's working directory is fixed at tab creation and
+	-- never follows your `cd`, which leaves an open directory handle on Windows --
+	-- silently blocking `wt remove` / `rm -rf` of any worktree a tab was born in.
+	-- Going direct requires supplying the env the shim used to set up.
+	local git_bash = { "C:/Program Files/Git/usr/bin/bash.exe", "--login" }
+
+	config.default_prog = git_bash
+	config.set_environment_variables = {
+		MSYSTEM = "MINGW64", -- makes /etc/profile prepend /mingw64/bin to PATH
+		CHERE_INVOKING = "1", -- start in the inherited cwd instead of jumping to $HOME
+	}
+	config.launch_menu = {
+		{ label = "Git Bash", args = git_bash },
+		{ label = "PowerShell", args = { "powershell.exe" } },
+	}
+end
+-- config.default_prog = { "wsl.exe", "--exec", "bash", "--login" }
+
+config.font_size = 11
 config.font = wezterm.font_with_fallback({
 	-- { family = "VictorMono Nerd Font Mono", scale = 1.0, weight = "Bold" },
-	-- { family = "IosevkaTerm Nerd Font", scale = 1.0, weight = "Medium" },
+	{ family = "IosevkaTerm Nerd Font", scale = 1.0, weight = "Medium" },
 	-- { family = "Maple Mono", scale = 1.0, weight = "Light" },
 })
 
@@ -64,8 +85,8 @@ config.color_scheme = "My Scheme"
 -- config.color_scheme = "Jellybeans"
 
 config.window_decorations = "RESIZE"
--- config.window_background_opacity = 0.9
--- config.macos_window_background_blur = 30
+-- config.window_background_opacity = 0.5
+config.macos_window_background_blur = 30
 
 -- Dim inactive panes
 config.inactive_pane_hsb = {
@@ -91,9 +112,10 @@ config.keys = {
 	{ key = "j", mods = "LEADER", action = act.ActivatePaneDirection("Down") },
 	{ key = "k", mods = "LEADER", action = act.ActivatePaneDirection("Up") },
 	{ key = "l", mods = "LEADER", action = act.ActivatePaneDirection("Right") },
-	{ key = "q", mods = "LEADER", action = act.CloseCurrentPane({ confirm = false }) },
-	{ key = "z", mods = "LEADER", action = act.TogglePaneZoomState },
+	{ key = "z", mods = "LEADER", action = act.CloseCurrentPane({ confirm = false }) },
+	{ key = "f", mods = "LEADER", action = act.TogglePaneZoomState },
 	{ key = "o", mods = "LEADER", action = act.RotatePanes("Clockwise") },
+	{ key = "O", mods = "LEADER", action = act.PaneSelect({ mode = "SwapWithActive" }) },
 	-- We can make separate keybindings for resizing panes
 	-- But Wezterm offers custom "mode" in the name of "KeyTable"
 	{
@@ -133,6 +155,9 @@ config.keys = {
 	{ key = "w", mods = "LEADER", action = act.ShowLauncherArgs({ flags = "FUZZY|WORKSPACES" }) },
 	{ key = "]", mods = "LEADER", action = act.SwitchWorkspaceRelative(1) },
 	{ key = "[", mods = "LEADER", action = act.SwitchWorkspaceRelative(-1) },
+
+	-- Launcher
+	{ key = "p", mods = "CTRL|SHIFT", action = act.ShowLauncher },
 }
 -- I can use the tab navigator (LDR t), but I also want to quickly navigate tabs with index
 for i = 1, 9 do
@@ -164,7 +189,42 @@ config.key_tables = {
 
 -- Tab bar
 config.status_update_interval = 1000
-config.tab_bar_at_bottom = false
+-- config.tab_bar_at_bottom = false
+
+local supers = {
+	["0"] = "⁰",
+	["1"] = "¹",
+	["2"] = "²",
+	["3"] = "³",
+	["4"] = "⁴",
+	["5"] = "⁵",
+	["6"] = "⁶",
+	["7"] = "⁷",
+	["8"] = "⁸",
+	["9"] = "⁹",
+}
+
+local function superscript_index(tab)
+	local i = (tab.tab_index or tab.index or 0) + 1
+	local s = tostring(i)
+
+	local out = ""
+	for c in s:gmatch(".") do
+		out = out .. (supers[c] or c)
+	end
+
+	return out .. " "
+end
+
+local function tab_title(tab)
+	local title = tab.tab_title
+	-- fall back to active pane title if tab title isn't set
+	if not title or #title == 0 then
+		title = tab.active_pane.title
+	end
+	local max = 26
+	return #title > max and title:sub(1, max) .. "… " or title .. " "
+end
 
 tabline.setup({
 	options = {
@@ -173,7 +233,6 @@ tabline.setup({
 		tabs_enabled = true,
 		theme_overrides = {
 			normal_mode = {
-				-- a = { fg = "#A277FF", bg = "#033259" },
 				a = { bg = "#A277FF", fg = "#011423" },
 				b = { fg = "#44FFB1", bg = "#011423" },
 				c = { fg = "#CBE0F0", bg = "#011423" },
@@ -202,12 +261,20 @@ tabline.setup({
 		tabline_b = { " " },
 		tabline_c = { " " },
 		tab_active = {
-			"index",
-			"tab",
-			{ "process", padding = { left = 0, right = 1 } },
-			{ "zoomed", padding = 0 },
+			-- "index",
+			superscript_index,
+			{ "zoomed", padding = { left = 0, right = 1 } },
+			tab_title,
+			-- { "process", padding = { left = 1, right = 1 } },
+			-- { "cwd", padding = { left = 1, right = 0 } },
+			-- { "zoomed", padding = { left = 1, right = 0 } },
 		},
-		tab_inactive = { "index", "tab", { "process", padding = { left = 0, right = 1 } } },
+		tab_inactive = {
+			superscript_index,
+			-- "index",
+			tab_title,
+			-- { "process", padding = { left = 1, right = 1 } },
+		},
 		tabline_x = { "ram", "cpu" },
 		tabline_y = { "datetime", "battery" },
 		tabline_z = { "" },
@@ -215,5 +282,12 @@ tabline.setup({
 	extensions = {},
 })
 tabline.apply_to_config(config)
+
+-- Recognize local file:// links (e.g. HTML docs) and make them clickable
+config.hyperlink_rules = wezterm.default_hyperlink_rules()
+table.insert(config.hyperlink_rules, {
+	regex = [[\bfile://\S+]],
+	format = "$0",
+})
 
 return config
