@@ -1,0 +1,22 @@
+font=JetBrains Mono 11
+background-color=#011423fa
+text-color=#cbe0f0
+width=340
+height=200
+padding=12,16
+margin=5,4
+progress-color=over #7dcfff50
+icon-path=/usr/share/icons/Arc-X-D
+max-icon-size=36
+layer=overlay
+border-size=1
+border-radius=9
+border-color=#214969
+default-timeout=5000
+
+[urgency=high]
+border-color=#f7768e
+ignore-timeout=1
+
+[mode=do-not-disturb]
+invisible=1

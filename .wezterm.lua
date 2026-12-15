@@ -15,6 +15,8 @@ local tabline = wezterm.plugin.require("https://github.com/michaelbrusegard/tabl
 -- settings
 local is_windows = wezterm.target_triple:find("windows") ~= nil
 
+local is_linux = wezterm.target_triple:find("linux") ~= nil
+
 if is_windows then
 	-- Launch the real bash (usr/bin) rather than Git's bin/bash.exe launcher shim.
 	-- The shim spawns real bash as a *child* and then just waits, so every tab held
@@ -283,11 +285,53 @@ tabline.setup({
 })
 tabline.apply_to_config(config)
 
+if is_linux then
+	-- XWayland delivers accelerated Q10 wheel steps separately to terminal apps.
+	config.enable_wayland = false
+	config.font = wezterm.font("JetBrainsMono", { weight = "Light" })
+	config.window_background_opacity = 0.85
+	config.window_decorations = "NONE"
+	config.tab_bar_at_bottom = false
+end
+
 -- Recognize local file:// links (e.g. HTML docs) and make them clickable
 config.hyperlink_rules = wezterm.default_hyperlink_rules()
 table.insert(config.hyperlink_rules, {
 	regex = [[\bfile://\S+]],
 	format = "$0",
 })
+
+if is_linux then
+	-- Open local HTML artifacts directly from terminal output.
+	table.insert(config.hyperlink_rules, {
+		regex = [[/home/[^/\s]+/\.codex/artifacts/[A-Za-z0-9_./-]+\.html\b]],
+		format = 'file://$0',
+	})
+
+	-- Ctrl-click belongs to WezTerm even when a TUI captures mouse events.
+	config.mouse_bindings = config.mouse_bindings or {}
+	for _, reporting in ipairs({ false, true }) do
+		table.insert(config.mouse_bindings, {
+			event = { Down = { streak = 1, button = 'Left' } },
+			mods = 'CTRL',
+			mouse_reporting = reporting,
+			action = act.Nop,
+		})
+		table.insert(config.mouse_bindings, {
+			event = { Up = { streak = 1, button = 'Left' } },
+			mods = 'CTRL',
+			mouse_reporting = reporting,
+			action = act.OpenLinkAtMouseCursor,
+		})
+	end
+
+	-- Also accept absolute artifact paths emitted as explicit terminal links.
+	wezterm.on('open-uri', function(window, pane, uri)
+		if uri:match('^/home/[^/]+/%.codex/artifacts/.*%.html$') then
+			wezterm.background_child_process({ 'xdg-open', uri })
+			return false
+		end
+	end)
+end
 
 return config

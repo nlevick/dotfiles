@@ -1,0 +1,140 @@
+@define-color panel #011423;
+@define-color ink #cbe0f0;
+@define-color soft #b4d0e9;
+@define-color accent #c169fa;
+@define-color workspace_outline #a277ff;
+@define-color workspace_focus #695692;
+@define-color workspace_hover #7a67a3;
+@define-color cyan #7dcfff;
+@define-color line #214969;
+@define-color hover #143652;
+@define-color warn #ffe073;
+@define-color urgent #f7768e;
+
+* {
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  min-height: 0;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+window#waybar {
+  background: transparent;
+  font-family: "JetBrains Mono", "Symbols Nerd Font";
+  font-size: 13px;
+  color: @ink;
+}
+
+#desk-laptop, #desk-left, #desk-right, .modules-center, #tray, #stats, #actions {
+  background: alpha(@panel, 0.97);
+  margin: 2px 3px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px alpha(@line, 0.72);
+}
+#custom-clock { padding: 0 10px; }
+#mode { background: @hover; color: @accent; padding: 0 8px; border-radius: 5px; }
+
+/* The monitor symbol is independent of the desktop's icon font. */
+#custom-laptop, #custom-left, #custom-right {
+  min-width: 28px;
+  background-repeat: no-repeat;
+  background-position: center;
+  margin: 0 9px 0 8px;
+}
+/* Change the spacer text color to signal focus to the cursor extension. */
+#custom-laptop.focused, #custom-left.focused, #custom-right.focused { color: @cyan; }
+#custom-laptop { background-image: url("icons/laptop.svg"); }
+#custom-left { background-image: url("icons/left.svg"); }
+#custom-right { background-image: url("icons/right.svg"); }
+/* Let inactive groups collapse to zero width. Only visible children add space. */
+#desk-laptop, #desk-left, #desk-right { padding: 4px 0; }
+#workspaces button {
+  transition: background-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
+  min-width: 22px;
+  min-height: 22px;
+  margin: 0 10px 0 0;
+  border-radius: 50%;
+  background: #214969;
+  color: @ink;
+  font-weight: bold;
+}
+#workspaces button.visible { background: #275378; color: @ink; box-shadow: inset 0 0 0 1px @cyan; }
+#workspaces button.focused { background: alpha(@workspace_focus, 0.85); color: #fff; box-shadow: inset 0 0 0 1px @workspace_outline; }
+#workspaces button.empty {
+  box-shadow: none;
+  background: transparent;
+  color: @soft;
+  border: 1px dashed #779aba;
+  min-height: 20px;
+  min-width: 20px;
+}
+#workspaces button.empty.focused { color: #fff; border-color: @workspace_outline; }
+#workspaces button.urgent { background: @urgent; color: @panel; }
+#workspaces button:hover { background: #326189; }
+#workspaces button.empty:hover { background: @hover; }
+#workspaces button.focused:hover {
+  background: @workspace_hover;
+  color: #fff;
+}
+#workspaces button.empty.focused:hover {
+  background: alpha(@workspace_focus, 0.45);
+  color: #fff;
+  box-shadow: none;
+}
+
+/* Collapse other outputs' buttons inside each group, including empty ones. */
+#workspaces.laptop button:not(.laptop), #workspaces.laptop button:not(.laptop) label,
+#workspaces.left button:not(.left), #workspaces.left button:not(.left) label,
+#workspaces.right button.laptop, #workspaces.right button.laptop label,
+#workspaces.right button.left, #workspaces.right button.left label {
+  border: none;
+  font-size: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  opacity: 0;
+}
+
+/* Let each metric fit its text so the visible gaps stay equal. */
+#tray { padding: 4px 12px; }
+#actions { padding: 4px 6px; }
+#stats { padding: 4px 5px; }
+#battery, #cpu, #memory, #pulseaudio { padding: 0 10px; }
+#pulseaudio { color: @workspace_outline; }
+#custom-settings, #custom-power {
+  font-family: "Symbols Nerd Font";
+  font-size: 17px;
+  min-width: 30px;
+}
+#custom-clock, #cpu, #memory, #pulseaudio, #custom-settings, #custom-power, #tray > widget {
+  border-radius: 6px;
+  transition: background-color 120ms ease, box-shadow 120ms ease;
+}
+#cpu:hover, #memory:hover, #tray > widget:hover,
+box:hover > #custom-clock, #custom-clock:hover,
+box:hover > #custom-settings, box:hover > #custom-power,
+#pulseaudio:hover, #custom-settings:hover, #custom-power:hover {
+  background-color: @hover;
+  box-shadow: none;
+}
+#custom-power { color: #fff; }
+#pulseaudio.muted { color: @urgent; }
+#battery.warning, #cpu.warning, #memory.warning { color: @warn; }
+#battery.critical, #cpu.critical, #memory.critical { color: @urgent; }
+
+tooltip, menu {
+  background: @panel;
+  color: @ink;
+  font-family: "JetBrains Mono";
+  font-size: 13px;
+  border: 1px solid @line;
+  border-radius: 8px;
+  padding: 6px;
+}
+tooltip label, menuitem { padding: 4px 8px; color: @ink; }
+menuitem:hover { background: @hover; border-radius: 5px; }

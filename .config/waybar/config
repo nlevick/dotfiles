@@ -1,0 +1,202 @@
+{
+    "layer": "top",
+    "position": "top",
+    "spacing": 0,
+
+    "modules-left": [
+        "cffi/desktop-cursor",
+        "group/desk-laptop",
+        "group/desk-left",
+        "group/desk-right",
+        "sway/mode"
+    ],
+
+    "cffi/desktop-cursor": {
+        "module_path": "/home/levdev/.config/waybar/cffi/desktop-cursor.so"
+    },
+
+    "group/desk-laptop": {
+        "orientation": "horizontal",
+        "modules": ["custom/laptop", "sway/workspaces#laptop"]
+    },
+    "group/desk-left": {
+        "orientation": "horizontal",
+        "modules": ["custom/left", "sway/workspaces#left"]
+    },
+    "group/desk-right": {
+        "orientation": "horizontal",
+        "modules": ["custom/right", "sway/workspaces#right"]
+    },
+    "custom/laptop": {
+        "exec": "~/.config/sway/scripts/monitor_label.sh eDP-1 Laptop",
+        "cursor": false,
+        "on-click": "swaymsg focus output eDP-1",
+        "exec-on-event": false,
+        "return-type": "json",
+        "hide-empty-text": true,
+        "restart-interval": 3
+    },
+    "sway/workspaces#laptop": {
+        "all-outputs": true,
+        "format": "{value}",
+        "disable-scroll": true,
+        "output-classes": {
+            "eDP-1": "laptop",
+            "DP-4": "left",
+            "DP-3": "right"
+        }
+    },
+    "custom/left": {
+        "exec": "~/.config/sway/scripts/monitor_label.sh DP-4 Left",
+        "cursor": false,
+        "on-click": "swaymsg focus output DP-4",
+        "exec-on-event": false,
+        "return-type": "json",
+        "hide-empty-text": true,
+        "restart-interval": 3
+    },
+    "sway/workspaces#left": {
+        "all-outputs": true,
+        "format": "{value}",
+        "disable-scroll": true,
+        "output-classes": {
+            "eDP-1": "laptop",
+            "DP-4": "left",
+            "DP-3": "right"
+        }
+    },
+    "custom/right": {
+        "exec": "~/.config/sway/scripts/monitor_label.sh DP-3 Right",
+        "cursor": false,
+        "on-click": "swaymsg focus output DP-3",
+        "exec-on-event": false,
+        "return-type": "json",
+        "hide-empty-text": true,
+        "restart-interval": 3
+    },
+    "sway/workspaces#right": {
+        "all-outputs": true,
+        "format": "{value}",
+        "disable-scroll": true,
+        "output-classes": {
+            "eDP-1": "laptop",
+            "DP-4": "left",
+            "DP-3": "right"
+        }
+    },
+
+    "sway/mode": {
+        "format": "<span style=\"italic\">{}</span>",
+        "tooltip": false
+    },
+
+    "modules-center": [
+        "custom/clock"
+    ],
+
+    "modules-right": [
+        "tray",
+        "custom/restore-proton",
+        "group/stats",
+        "group/actions"
+    ],
+
+    "group/stats": {
+        "orientation": "horizontal",
+        "modules": ["battery", "cpu", "memory", "pulseaudio"]
+    },
+    "group/actions": {
+        "orientation": "horizontal",
+        "modules": ["custom/settings", "custom/power"]
+    },
+
+    "cpu": {
+        "align": 0.0,
+        "interval": 5,
+        "format": "<span font_desc='Symbols Nerd Font 11' foreground='#7dcfff'>󰘚</span> {usage}%",
+        "states": {
+            "warning": 70,
+            "critical": 90
+        },
+        "on-click": "footclient -T waybar_htop -e htop"
+    },
+
+    "memory": {
+        "align": 0.0,
+        "interval": 5,
+        "format": "<span font_desc='Symbols Nerd Font 11' foreground='#7dcfff'></span> {}%",
+        "on-click": "footclient -T waybar_htop -e htop",
+        "states": {
+            "warning": 70,
+            "critical": 90
+        }
+    },
+
+    "pulseaudio": {
+        "align": 0.0,
+        "scroll-step": 2,
+        "format": "{icon} <span foreground='#cbe0f0'>{volume}%</span>",
+        "tooltip-format": "{desc} · {volume}%",
+        "format-muted": "{icon} {volume}%",
+        "format-icons": {
+            "alsa_output.pci-0000_00_1f.3.analog-stereo": "<span font_desc='Symbols Nerd Font 11'>󰌢</span>",
+            "alsa_output.usb-GeneralPlus_USB_Audio_Device-00.analog-stereo": "<span font_desc='Symbols Nerd Font 11'>󰓃</span>",
+            "alsa_output.usb-Sennheiser_Sennheiser_SC6x5_USB_A002120201903133-00.analog-stereo": "<span font_desc='Symbols Nerd Font 11'>󰋎</span>",
+            "alsa_output.pci-0000_01_00.1.hdmi-stereo": "<span font_desc='Symbols Nerd Font 11'>󰍹</span>",
+            "headphones": "",
+            "handsfree": "",
+            "headset": "",
+            "phone": "",
+            "portable": "",
+            "car": "",
+            "default": ["󰕿", "󰖀", "󰕾"]
+        },
+        "on-click": "pavucontrol",
+        "on-click-right": "bash ~/.config/sway/scripts/toggle_sound_output.sh"
+    },
+
+    "battery": {
+        "align": 0.0,
+        "states": {
+            "warning": 20,
+            "critical": 15
+        },
+        "format": "<span font_desc='Symbols Nerd Font 11' foreground='#7dcfff'>{icon}</span> {capacity}%",
+        "format-icons": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"]
+    },
+
+    "custom/clock": {
+        "exec": "python3 -u ~/.config/waybar/scripts/clock.py",
+        "return-type": "json",
+        "restart-interval": 3,
+        "exec-on-event": false,
+        "format": "{text}",
+        "format-alt": "{alt}",
+        "format-alt-click": "click-right",
+        "tooltip": false,
+        "on-click": "if swaymsg -rt get_tree | jq -e '.. | objects | select(.app_id == \"yad\" and .name == \"Waybar Calendar\")' >/dev/null; then swaymsg '[app_id=\"^yad$\" title=\"^Waybar Calendar$\"] kill'; else yad --calendar --title='Waybar Calendar' --width=340 --no-buttons --undecorated --close-on-unfocus >/dev/null; fi"
+    },
+
+    "custom/restore-proton": {
+        "exec": "~/.config/waybar/scripts/restore-proton-tray.sh",
+        "interval": "once",
+        "hide-empty-text": true
+    },
+
+    "tray": {
+        "icon-size": 17,
+        "spacing": 13
+    },
+
+    "custom/settings": {
+        "format": "󰒓",
+        "tooltip-format": "Quick settings",
+        "on-click": "~/.config/sway/scripts/quick_settings.py"
+    },
+
+    "custom/power": {
+        "format": "󰐥",
+        "on-click": "exec ~/.config/sway/scripts/power_menu.sh",
+        "tooltip-format": "Power"
+    }
+}

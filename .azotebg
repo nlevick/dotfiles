@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+wallpapers="$HOME/Pictures/wallpapers"
+pkill -u "$UID" -x swaybg
+exec swaybg \
+    -o eDP-1 -i "$wallpapers/dusk.png" -m fill \
+    -o DP-4  -i "$wallpapers/dusk-left.png" -m fill \
+    -o DP-3  -i "$wallpapers/dusk.png" -m fill
