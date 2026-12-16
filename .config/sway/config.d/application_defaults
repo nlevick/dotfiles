@@ -21,7 +21,3 @@ for_window [app_id="librewolf" title="Firefox — Sharing Indicator"] kill
 # Inhibit idle
 for_window [class=".*"] inhibit_idle fullscreen
 for_window [app_id=".*"] inhibit_idle fullscreen
-
-# Workspace assign on open
-# assign [class="java-lang-Thread"] workspace 2
-assign [class="FreeTube"] workspace 3

@@ -47,11 +47,5 @@ exec --no-startup-id gnome-keyring-daemon --start --components=pkcs11,secrets,ss
 # Nightlight
 exec pkill -USR1 gammastep || gammastep -O 2000
 
-# Force workspace 1 to be tabbed on login
-# exec swaymsg "workspace 1; layout tabbed"
-
-# Apps in Sway workspaces
-# exec swaymsg "exec $term"
-exec swaymsg "exec librewolf"
-# exec swaymsg "exec ~/thinkorswim/thinkorswim"
-exec swaymsg "exec /usr/bin/freetube"
+# Initial workspaces and apps run once per login, never on reload.
+exec python3 ~/.config/sway/scripts/startup.py

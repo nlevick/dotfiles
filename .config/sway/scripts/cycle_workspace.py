@@ -1,12 +1,13 @@
-"""Cycle existing numbered workspaces across outputs in numeric order."""
+"""Cycle existing numbered workspaces in Waybar order."""
 import subprocess
 import sys
 
-from desktop import sway
+from desktop import order, sway
 
 
 def adjacent(workspaces, step):
-    numbers = sorted({w["num"] for w in workspaces if w["num"] >= 0})
+    ordered = sorted(workspaces, key=lambda w: (order({"name": w["output"]}), w["num"]))
+    numbers = [w["num"] for w in ordered if w["num"] >= 0]
     current = next((w["num"] for w in workspaces if w["focused"]), None)
     if not numbers or current is None:
         return None
