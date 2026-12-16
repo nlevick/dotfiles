@@ -5,9 +5,7 @@ local tabline = wezterm.plugin.require("https://github.com/michaelbrusegard/tabl
 
 -- Shared appearance
 config.font_size = 11
-config.font = wezterm.font_with_fallback({
-	{ family = "IosevkaTerm Nerd Font", scale = 1.0, weight = "Medium" },
-})
+config.font = wezterm.font("JetBrains Mono")
 config.color_schemes = {
 	["My Scheme"] = {
 		foreground = "#CBE0F0",
@@ -224,7 +222,6 @@ local target = wezterm.target_triple
 if target:find("linux") then
 	-- XWayland delivers accelerated Q10 wheel steps separately to terminal apps.
 	config.enable_wayland = false
-	config.font = wezterm.font("JetBrainsMono", { weight = "Light" })
 	config.window_background_opacity = 0.85
 	config.window_decorations = "NONE"
 	config.tab_bar_at_bottom = false
