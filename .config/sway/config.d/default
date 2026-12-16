@@ -129,8 +129,8 @@ set $powermenu ~/.config/sway/scripts/power_menu.sh
 # bindsym $mod+parenleft workspace next
 # bindsym $mod+parenright workspace prev
 # bindsym $mod+quotedbl workspace back_and_forth
-bindsym $mod+period workspace next
-bindsym $mod+comma workspace prev
+bindsym $mod+period exec python3 ~/.config/sway/scripts/cycle_workspace.py 1
+bindsym $mod+comma exec python3 ~/.config/sway/scripts/cycle_workspace.py -1
 bindsym $mod+semicolon workspace back_and_forth
 bindsym $mod+Tab workspace back_and_forth
 
