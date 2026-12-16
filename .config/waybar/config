@@ -11,9 +11,7 @@
         "sway/mode"
     ],
 
-    "cffi/desktop-cursor": {
-        "module_path": "/home/levdev/.config/waybar/cffi/desktop-cursor.so"
-    },
+    "include": ["~/.config/waybar/cffi/desktop-cursor.json"],
 
     "group/desk-laptop": {
         "orientation": "horizontal",

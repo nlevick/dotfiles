@@ -1,3 +1,5 @@
 __pycache__/
 *.pyc
 /.config/waybar/cffi/desktop-cursor.so
+/.config/waybar/cffi/desktop-cursor.json
+/.config/waybar/cffi/desktop-cursor.json.tmp
