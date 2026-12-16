@@ -129,8 +129,8 @@ set $powermenu ~/.config/sway/scripts/power_menu.sh
 # bindsym $mod+parenleft workspace next
 # bindsym $mod+parenright workspace prev
 # bindsym $mod+quotedbl workspace back_and_forth
-bindsym $mod+period exec python3 ~/.config/sway/scripts/cycle_workspace.py 1
-bindsym $mod+comma exec python3 ~/.config/sway/scripts/cycle_workspace.py -1
+bindsym $mod+period workspace next
+bindsym $mod+comma workspace prev
 bindsym $mod+semicolon workspace back_and_forth
 bindsym $mod+Tab workspace back_and_forth
 
@@ -259,5 +259,5 @@ bindsym $mod+Shift+s exec bash ~/.config/sway/scripts/toggle_sound_output.sh
 # Q10 F13–F16 stay local while Remmina grabs shortcuts.
 bindcode --no-repeat --inhibited 191 exec bash ~/.config/sway/scripts/toggle_sound_output.sh
 bindcode --no-repeat --inhibited 192 exec pamixer --toggle-mute
-bindcode --no-repeat --inhibited 193 exec python3 ~/.config/sway/scripts/cycle_workspace.py 1
-bindcode --no-repeat --inhibited 194 exec python3 ~/.config/sway/scripts/cycle_workspace.py -1
+bindcode --no-repeat --inhibited 193 exec python3 ~/.config/sway/scripts/cycle_workspace.py -1
+bindcode --no-repeat --inhibited 194 exec python3 ~/.config/sway/scripts/cycle_workspace.py 1
