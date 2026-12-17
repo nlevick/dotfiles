@@ -35,6 +35,11 @@ static gboolean handle_tray_click(GtkWidget *widget, GdkEvent *event, gpointer d
     return g_spawn_command_line_async("protonvpn-app", NULL);
 }
 
+// Waybar keeps the workspace group alive when its monitor disappears.
+static void monitor_unmapped(GtkWidget *label, GtkWidget *group) {
+    gtk_style_context_remove_class(gtk_widget_get_style_context(group), "has-monitor");
+}
+
 static gboolean update_cursor(GSignalInvocationHint *hint, guint count,
                               const GValue *args, gpointer data) {
     GtkWidget *widget = g_value_get_object(args);
@@ -56,6 +61,14 @@ static gboolean update_cursor(GSignalInvocationHint *hint, guint count,
             g_strcmp0(name, "custom-right")) return TRUE;
         parent = gtk_widget_get_ancestor(widget, GTK_TYPE_EVENT_BOX);
         if (!parent) return TRUE;
+        if (hint->signal_id == map_id) {
+            GtkWidget *group = gtk_widget_get_ancestor(parent, GTK_TYPE_BOX);
+            if (group) {
+                gtk_style_context_add_class(gtk_widget_get_style_context(group), "has-monitor");
+                g_signal_handlers_disconnect_by_func(widget, monitor_unmapped, group);
+                g_signal_connect_object(widget, "unmap", G_CALLBACK(monitor_unmapped), group, 0);
+            }
+        }
         if (gtk_widget_get_has_window(parent)) window = gtk_widget_get_window(parent);
     }
     if (!window) return TRUE;

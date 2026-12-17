@@ -28,35 +28,43 @@ window#waybar {
   color: @ink;
 }
 
-#desk-laptop, #desk-left, #desk-right, .modules-center, #tray, #stats, #actions {
+.has-monitor, .modules-center, #tray, #stats, #actions {
   background: alpha(@panel, 0.97);
-  margin: 2px 3px;
-  padding: 4px 8px;
+  margin: 2px 0;
+  padding: 4px 0;
   border-radius: 8px;
   box-shadow: inset 0 0 0 1px alpha(@line, 0.72);
 }
-#custom-clock { padding: 0 10px; }
+/* Keep a 6px gap between panels and at both screen edges. */
+#tray, #stats, #actions { margin-right: 6px; }
+/* Aim for 12px of visible inset, including space inside each icon slot. */
+.has-monitor { padding: 4px; }
+.modules-center { padding: 4px 6px; }
+#custom-clock { padding: 0 5px 0 6px; border-radius: 6px; }
+#tray { padding: 4px 4px 4px 5px; }
+#stats { padding: 4px 2px 4px 1px; }
+#actions { padding: 4px 3px 4px 4px; }
 #mode { background: @hover; color: @accent; padding: 0 8px; border-radius: 5px; }
 
 /* The monitor symbol is independent of the desktop's icon font. */
 #custom-laptop, #custom-left, #custom-right {
-  min-width: 28px;
+  min-width: 24px;
   background-repeat: no-repeat;
   background-position: center;
-  margin: 0 9px 0 8px;
+  margin: 0 8px;
 }
 /* Change the spacer text color to signal focus to the cursor extension. */
 #custom-laptop.focused, #custom-left.focused, #custom-right.focused { color: @cyan; }
 #custom-laptop { background-image: url("icons/laptop.svg"); }
 #custom-left { background-image: url("icons/left.svg"); }
 #custom-right { background-image: url("icons/right.svg"); }
-/* Let inactive groups collapse to zero width. Only visible children add space. */
-#desk-laptop, #desk-left, #desk-right { padding: 4px 0; }
+/* Only groups with a mapped monitor label take up horizontal space. */
+.has-monitor, #mode { margin-left: 6px; }
 #workspaces button {
   transition: background-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
   min-width: 22px;
   min-height: 22px;
-  margin: 0 10px 0 0;
+  margin-right: 8px;
   border-radius: 50%;
   background: #214969;
   color: @ink;
@@ -100,21 +108,18 @@ window#waybar {
   opacity: 0;
 }
 
-#tray { padding: 4px 6px; }
-#tray > widget > image { padding: 0 6px; }
-#actions { padding: 4px 6px; }
-#stats { padding: 4px 5px; }
+/* Match the 30px action slots with 15px tray icons and 1px spacing. */
+#tray > widget > image { padding: 0 7px; }
 #battery, #cpu, #memory, #pulseaudio {
   min-width: 58px;
   padding: 0 4px;
 }
-#pulseaudio { color: @workspace_outline; }
+#pulseaudio { padding-right: 2px; color: @workspace_outline; }
 #custom-settings, #custom-power {
   font-family: "Symbols Nerd Font";
   font-size: 17px;
   min-width: 30px;
 }
-#custom-clock { border-radius: 6px; }
 #cpu, #memory, #pulseaudio, #custom-settings, #custom-power, #tray > widget {
   border-radius: 12px;
 }
