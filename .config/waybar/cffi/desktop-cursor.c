@@ -6,14 +6,32 @@ const size_t wbcffi_version = 1;
 static guint instances, signal_id, map_id;
 static gulong hook, map_hook;
 
-gboolean is_proton_tray_item(GtkWidget *widget);
+gboolean tray_item_matches(GtkWidget *widget, const char *title);
 
-// Proton exposes a menu but leaves its tray activation callback unset.
-// Handle only primary presses before Waybar dispatches the tray menu.
-static gboolean open_proton(GtkWidget *widget, GdkEvent *event, gpointer data) {
-    if (event->type != GDK_BUTTON_PRESS || event->button.button != GDK_BUTTON_PRIMARY)
+// GTK anchors the menu one pixel past the click. Keep its top left
+// under the tray icon, with the same 5px gap as the other bar popups.
+static void position_tray_menu(GtkWidget *widget, GdkEventButton *button) {
+    GtkWidget *bar = gtk_widget_get_toplevel(widget);
+    gint x, y, bar_x, bar_y;
+    if (!gtk_widget_translate_coordinates(widget, bar, 0, 0, &x, &y)) return;
+    gdk_window_get_origin(gtk_widget_get_window(bar), &bar_x, &bar_y);
+    gint dx = bar_x + x - (gint)button->x_root - 1;
+    gint dy = bar_y + gtk_widget_get_allocated_height(bar) + 5 - (gint)button->y_root - 1;
+    for (GList *it = gtk_menu_get_for_attach_widget(widget); it; it = it->next)
+        g_object_set(it->data, "rect-anchor-dx", dx, "rect-anchor-dy", dy, NULL);
+}
+
+static gboolean handle_tray_click(GtkWidget *widget, GdkEvent *event, gpointer data) {
+    if (event->type != GDK_BUTTON_PRESS) return FALSE;
+    if (event->button.button != GDK_BUTTON_PRIMARY && event->button.button != GDK_BUTTON_SECONDARY)
         return FALSE;
-    if (!is_proton_tray_item(widget)) return FALSE;
+    if (tray_item_matches(widget, "Remmina")) {
+        position_tray_menu(widget, &event->button);
+        return FALSE;
+    }
+    // Proton leaves its tray activation callback unset.
+    if (event->button.button != GDK_BUTTON_PRIMARY || !tray_item_matches(widget, "Proton VPN"))
+        return FALSE;
     return g_spawn_command_line_async("protonvpn-app", NULL);
 }
 
@@ -25,8 +43,8 @@ static gboolean update_cursor(GSignalInvocationHint *hint, guint count,
     GdkWindow *window = NULL;
     if (GTK_IS_EVENT_BOX(widget) && parent && !g_strcmp0(gtk_widget_get_name(parent), "tray")) {
         if (hint->signal_id == map_id) {
-            g_signal_handlers_disconnect_by_func(widget, open_proton, NULL);
-            g_signal_connect(widget, "event", G_CALLBACK(open_proton), NULL);
+            g_signal_handlers_disconnect_by_func(widget, handle_tray_click, NULL);
+            g_signal_connect(widget, "event", G_CALLBACK(handle_tray_click), NULL);
         }
         return TRUE;
     }
