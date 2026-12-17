@@ -160,6 +160,9 @@
             "critical": 15
         },
         "format": "<span font_desc='Symbols Nerd Font 12' foreground='#7dcfff'>{icon}</span> {capacity}%",
+        "full-at-plugged": true,
+        "format-charging": "<span font_desc='Symbols Nerd Font 12' foreground='#7dcfff'></span> {capacity}%",
+        "format-plugged": "<span font_desc='Symbols Nerd Font 12' foreground='#7dcfff'></span> {capacity}%",
         "format-icons": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"]
     },
 
