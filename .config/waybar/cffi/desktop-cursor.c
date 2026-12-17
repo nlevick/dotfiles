@@ -6,12 +6,30 @@ const size_t wbcffi_version = 1;
 static guint instances, signal_id, map_id;
 static gulong hook, map_hook;
 
+gboolean is_proton_tray_item(GtkWidget *widget);
+
+// Proton exposes a menu but leaves its tray activation callback unset.
+// Handle only primary presses before Waybar dispatches the tray menu.
+static gboolean open_proton(GtkWidget *widget, GdkEvent *event, gpointer data) {
+    if (event->type != GDK_BUTTON_PRESS || event->button.button != GDK_BUTTON_PRIMARY)
+        return FALSE;
+    if (!is_proton_tray_item(widget)) return FALSE;
+    return g_spawn_command_line_async("protonvpn-app", NULL);
+}
+
 static gboolean update_cursor(GSignalInvocationHint *hint, guint count,
                               const GValue *args, gpointer data) {
     GtkWidget *widget = g_value_get_object(args);
     if (!gtk_widget_get_realized(widget)) return TRUE;
     GtkWidget *parent = gtk_widget_get_parent(widget);
     GdkWindow *window = NULL;
+    if (GTK_IS_EVENT_BOX(widget) && parent && !g_strcmp0(gtk_widget_get_name(parent), "tray")) {
+        if (hint->signal_id == map_id) {
+            g_signal_handlers_disconnect_by_func(widget, open_proton, NULL);
+            g_signal_connect(widget, "event", G_CALLBACK(open_proton), NULL);
+        }
+        return TRUE;
+    }
     if (GTK_IS_BUTTON(widget) && parent && !g_strcmp0(gtk_widget_get_name(parent), "workspaces")) {
         window = gtk_button_get_event_window(GTK_BUTTON(widget));
     } else if (GTK_IS_LABEL(widget)) {

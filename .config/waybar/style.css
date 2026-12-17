@@ -100,19 +100,25 @@ window#waybar {
   opacity: 0;
 }
 
-/* Let each metric fit its text so the visible gaps stay equal. */
-#tray { padding: 4px 12px; }
+#tray { padding: 4px 6px; }
+#tray > widget > image { padding: 0 6px; }
 #actions { padding: 4px 6px; }
 #stats { padding: 4px 5px; }
-#battery, #cpu, #memory, #pulseaudio { padding: 0 10px; }
+#battery, #cpu, #memory, #pulseaudio {
+  min-width: 58px;
+  padding: 0 4px;
+}
 #pulseaudio { color: @workspace_outline; }
 #custom-settings, #custom-power {
   font-family: "Symbols Nerd Font";
   font-size: 17px;
   min-width: 30px;
 }
+#custom-clock { border-radius: 6px; }
+#cpu, #memory, #pulseaudio, #custom-settings, #custom-power, #tray > widget {
+  border-radius: 12px;
+}
 #custom-clock, #cpu, #memory, #pulseaudio, #custom-settings, #custom-power, #tray > widget {
-  border-radius: 6px;
   transition: background-color 120ms ease, box-shadow 120ms ease;
 }
 #cpu:hover, #memory:hover, #tray > widget:hover,
@@ -127,7 +133,15 @@ box:hover > #custom-settings, box:hover > #custom-power,
 #battery.warning, #cpu.warning, #memory.warning { color: @warn; }
 #battery.critical, #cpu.critical, #memory.critical { color: @urgent; }
 
-tooltip, menu {
+/* Paint the rounded popup inside a transparent GTK window. */
+tooltip.background, tooltip.background decoration {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+}
+tooltip.background > box, menu {
   background: @panel;
   color: @ink;
   font-family: "JetBrains Mono";
@@ -136,5 +150,7 @@ tooltip, menu {
   border-radius: 8px;
   padding: 6px;
 }
-tooltip label, menuitem { padding: 4px 8px; color: @ink; }
+tooltip.background > box { margin: 1px; padding: 4px 9px; }
+tooltip label { padding: 0; color: @ink; }
+menuitem { padding: 4px 8px; color: @ink; }
 menuitem:hover { background: @hover; border-radius: 5px; }

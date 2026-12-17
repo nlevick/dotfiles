@@ -109,7 +109,7 @@
     },
 
     "cpu": {
-        "align": 0.0,
+        "align": 0.5,
         "interval": 5,
         "format": "<span font_desc='Symbols Nerd Font 13' foreground='#7dcfff'>󰘚</span> {usage}%",
         "states": {
@@ -120,7 +120,7 @@
     },
 
     "memory": {
-        "align": 0.0,
+        "align": 0.5,
         "interval": 5,
         "format": "<span font_desc='Symbols Nerd Font 12' foreground='#7dcfff'></span> {}%",
         "on-click": "footclient -T waybar_htop -e htop",
@@ -131,7 +131,7 @@
     },
 
     "pulseaudio": {
-        "align": 0.0,
+        "align": 0.5,
         "scroll-step": 2,
         "format": "<span font_desc='Symbols Nerd Font 13'>{icon}</span> <span foreground='#cbe0f0'>{volume}%</span>",
         "tooltip-format": "{desc} · {volume}%",
@@ -154,7 +154,8 @@
     },
 
     "battery": {
-        "align": 0.0,
+        "cursor": false,
+        "align": 0.5,
         "states": {
             "warning": 20,
             "critical": 15
@@ -186,7 +187,7 @@
 
     "tray": {
         "icon-size": 15,
-        "spacing": 13
+        "spacing": 1
     },
 
     "custom/settings": {
