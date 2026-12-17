@@ -175,7 +175,7 @@
         "format-alt": "{alt}",
         "format-alt-click": "click-right",
         "tooltip": false,
-        "on-click": "if swaymsg -rt get_tree | jq -e '.. | objects | select(.app_id == \"yad\" and .name == \"Waybar Calendar\")' >/dev/null; then swaymsg '[app_id=\"^yad$\" title=\"^Waybar Calendar$\"] kill'; else yad --calendar --title='Waybar Calendar' --width=340 --no-buttons --undecorated --close-on-unfocus >/dev/null; fi"
+        "on-click": "if swaymsg -rt get_tree | jq -e '.. | objects | select(.app_id == \"yad\" and .name == \"Waybar Calendar\")' >/dev/null; then swaymsg '[app_id=\"^yad$\" title=\"^Waybar Calendar$\"] kill'; else yad --calendar --title='Waybar Calendar' --width=340 --no-buttons --undecorated >/dev/null; fi"
     },
 
     "custom/restore-proton": {
